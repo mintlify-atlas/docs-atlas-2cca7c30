@@ -1,0 +1,117 @@
+{
+  "projectType": "saas",
+  "projectName": "FragComms",
+  "projectDescription": "A web platform for Counter-Strike 2 players that synchronizes Discord voice communications with match replays, enabling teams to review in-game comms alongside a WebGPU-rendered map playback with real-time transcriptions.",
+  "theme": "luma",
+  "primaryColor": "#f1d262",
+  "lightColor": "#7c6c34",
+  "darkColor": "#19160b",
+  "navigation": {
+    "tabs": [
+      {
+        "tab": "Documentation",
+        "groups": [
+          {
+            "group": "Get Started",
+            "pages": [
+              "introduction",
+              "quickstart",
+              "invite-bot"
+            ]
+          },
+          {
+            "group": "Core Features",
+            "pages": [
+              "features/replay-viewer",
+              "features/audio-sync",
+              "features/transcripts",
+              "features/player-stats"
+            ]
+          },
+          {
+            "group": "Account & Settings",
+            "pages": [
+              "guides/discord-auth",
+              "guides/settings",
+              "guides/pricing"
+            ]
+          },
+          {
+            "group": "Self-Hosting",
+            "pages": [
+              "self-hosting/overview",
+              "self-hosting/environment",
+              "self-hosting/database"
+            ]
+          }
+        ]
+      },
+      {
+        "tab": "API Reference",
+        "groups": [
+          {
+            "group": "Authentication",
+            "pages": [
+              "api/auth/discord-login",
+              "api/auth/logout"
+            ]
+          },
+          {
+            "group": "Replays",
+            "pages": [
+              "api/replays/list",
+              "api/replays/get",
+              "api/replays/process",
+              "api/replays/job-status"
+            ]
+          },
+          {
+            "group": "Audio",
+            "pages": [
+              "api/audio/list",
+              "api/audio/track",
+              "api/audio/download",
+              "api/audio/transcriptions"
+            ]
+          },
+          {
+            "group": "User",
+            "pages": [
+              "api/user/profile",
+              "api/user/connections"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "keyFeatures": [
+    "WebGPU-powered interactive CS2 map replay viewer with pan/zoom",
+    "Discord voice channel audio recording via bot integration",
+    "Automatic audio-to-replay synchronization",
+    "Per-player audio transcription using WhisperX / NVIDIA Parakeet",
+    "Live round-by-round score tracking and player KDA stats",
+    "Discord OAuth2 authentication and session management",
+    "Mute/volume controls per player in the comms sidebar",
+    "Transcript download and audio export"
+  ],
+  "publicApiSurface": [
+    "GET /api/auth/discord",
+    "GET /api/auth/discord/callback",
+    "POST /api/auth/logout",
+    "GET /api/replays",
+    "GET /api/replays/:id",
+    "GET /api/replays/:id/json",
+    "GET /api/replays/:id/player-stats",
+    "POST /api/replays/process",
+    "GET /api/replays/jobs/:jobId",
+    "GET /api/audio",
+    "GET /api/audio/:id/track/:identifier",
+    "GET /api/audio/:id/download",
+    "GET /api/audio/:id/transcriptions",
+    "GET /api/user/profile",
+    "GET /api/user/connections",
+    "GET /api/user/:id",
+    "GET /api/getBotInviteLink"
+  ]
+}

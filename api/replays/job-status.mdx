@@ -1,0 +1,88 @@
+---
+title: "GET /api/replays/jobs/:jobId — Check job progress"
+description: "Poll the processing pipeline for a replay job's current status. Forwards pipeline response with status: pending, running, complete, or failed."
+---
+
+After submitting a replay with [POST /api/replays/process](/api/replays/process), use this endpoint to track the job through the processing pipeline. The response is forwarded directly from the pipeline server and includes the current status of your job.
+
+## Endpoint
+
+```
+GET /api/replays/jobs/:jobId
+```
+
+## Authentication
+
+Required. Include your session cookie with the request.
+
+## Path parameters
+
+<ParamField path="jobId" type="string" required>
+  The job ID returned in the `job_id` field from [POST /api/replays/process](/api/replays/process).
+</ParamField>
+
+## Response
+
+The response body is forwarded from the processing pipeline. It typically includes a `status` field indicating the current state of the job.
+
+```json
+{
+  "job_id": "d3f1a2b4-89c0-4e6d-bf12-7a3c5e901234",
+  "status": "running"
+}
+```
+
+<ResponseField name="status" type="string" required>
+  Current state of the processing job. Expected values:
+
+  | Value | Meaning |
+  |---|---|
+  | `"pending"` | Job is queued and waiting to start. |
+  | `"running"` | Pipeline is actively processing the replay. |
+  | `"complete"` | Processing finished successfully. The replay is now available. |
+  | `"failed"` | Processing encountered an unrecoverable error. |
+</ResponseField>
+
+<Tip>
+Poll this endpoint every 2–3 seconds. Stop polling when `status` is `"complete"` or `"failed"`. After a `"complete"` status, fetch your replay list at [GET /api/replays](/api/replays/list) to find the newly created entry.
+</Tip>
+
+## Example
+
+```bash
+curl --request GET \
+  --url https://frags.ayayrom.cfd/api/replays/jobs/d3f1a2b4-89c0-4e6d-bf12-7a3c5e901234 \
+  --cookie "connect.sid=<your-session-cookie>"
+```
+
+## Polling example
+
+```javascript
+async function waitForReplay(jobId, cookieHeader) {
+  while (true) {
+    const res = await fetch(`/api/replays/jobs/${jobId}`, {
+      credentials: "include",
+    });
+    const data = await res.json();
+
+    if (data.status === "complete") {
+      console.log("Replay ready!");
+      break;
+    }
+    if (data.status === "failed") {
+      console.error("Processing failed:", data);
+      break;
+    }
+
+    // Wait 2.5 seconds before the next poll
+    await new Promise((resolve) => setTimeout(resolve, 2500));
+  }
+}
+```
+
+## Errors
+
+| Status | Meaning |
+|---|---|
+| `401` | Not authenticated. |
+| `500` | The server could not contact the processing pipeline, or an unexpected error occurred. |

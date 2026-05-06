@@ -1,0 +1,99 @@
+---
+title: "FragComms environment variables configuration reference"
+description: "All required and optional environment variables to configure the FragComms backend, Discord OAuth, and processing pipeline connection."
+---
+
+FragComms reads all configuration from environment variables at startup using [dotenv](https://github.com/motdotla/dotenv). Create a `.env` file in the project root (next to `package.json`) before running any command. Variables are grouped below by the subsystem they configure.
+
+<Warning>
+  Never commit your `.env` file to source control. Add it to `.gitignore` to prevent accidental exposure of secrets.
+</Warning>
+
+## Session
+
+| Variable | Required | Description |
+|---|---|---|
+| `SESSION_SECRET` | Yes | A long, random string used to sign Express session cookies. Generate with `openssl rand -hex 64`. |
+| `NODE_ENV` | No | Set to `"development"` to disable the `secure` cookie flag and allow HTTP. Defaults to production behavior (secure cookies, requires HTTPS). |
+
+<Tip>
+  Session cookies have a 24-hour expiry (`maxAge: 86400000 ms`). If you rotate `SESSION_SECRET`, all existing sessions are invalidated and users will be logged out.
+</Tip>
+
+## Discord OAuth and bot
+
+FragComms uses Discord for user authentication. You need a Discord application with OAuth2 enabled and a bot token.
+
+| Variable | Required | Description |
+|---|---|---|
+| `CLIENT_ID` | Yes | Your Discord application's client ID. Found in the Discord Developer Portal under **General Information**. |
+| `CLIENT_SECRET` | Yes | Your Discord application's client secret. Found under **OAuth2 → General**. |
+| `CALLBACK_URL` | Yes | The full URL Discord redirects to after authentication (e.g. `https://yourdomain.com/api/auth/discord/callback`). Must match the redirect URI configured in the Discord Developer Portal. |
+| `DISCORD_BOT_TOKEN` | Yes | Bot token for resolving Discord user IDs server-side. Found under **Bot** in the Developer Portal. |
+
+<Note>
+  The Discord OAuth flow requests the `identify`, `email`, and `connections` scopes. Make sure these are enabled for your application in the Developer Portal.
+</Note>
+
+## Processing pipeline
+
+FragComms delegates replay and audio processing to a separate FastAPI service. These variables tell the backend how to reach it.
+
+| Variable | Required | Description |
+|---|---|---|
+| `REMOTE_HOST` | Yes | Hostname or IP address of your processing pipeline server (e.g. `pipeline.internal` or `10.0.0.5`). |
+| `REMOTE_PORT` | Yes | Port the processing pipeline FastAPI service listens on (e.g. `8000`). |
+
+## Database
+
+The database connection is configured with the following variables. See [Database setup](/self-hosting/database) for how to create the database and user.
+
+| Variable | Required | Description |
+|---|---|---|
+| `PG_HOST` | Yes | Hostname of your PostgreSQL server (e.g. `localhost` or `db.internal`). |
+| `PG_PORT` | Yes | Port PostgreSQL listens on. Defaults to `5432` in most installations. |
+| `PG_DB` | Yes | Name of the database (e.g. `fragcomms`). |
+| `PG_USER` | Yes | PostgreSQL user that FragComms connects as. |
+| `PG_PASS` | Yes | Password for the PostgreSQL user. |
+
+## Frontend
+
+The React frontend is built by Vite and reads variables prefixed with `VITE_` at build time.
+
+| Variable | Required | Description |
+|---|---|---|
+| `VITE_API_URL` | Yes | Base URL of the API, used by the React frontend to make requests (e.g. `https://yourdomain.com/api`). Must be set before running `npm run build` or `npm run frontend`. |
+
+<Info>
+  `VITE_*` variables are embedded into the compiled JavaScript bundle at build time, not at runtime. If you change `VITE_API_URL`, you must rebuild the frontend with `npm run build`.
+</Info>
+
+## Sample `.env` file
+
+Copy this template and fill in your values:
+
+```env
+# Session
+SESSION_SECRET=replace-with-a-long-random-string
+NODE_ENV=production
+
+# Discord OAuth & bot
+CLIENT_ID=your-discord-client-id
+CLIENT_SECRET=your-discord-client-secret
+CALLBACK_URL=https://yourdomain.com/api/auth/discord/callback
+DISCORD_BOT_TOKEN=your-discord-bot-token
+
+# Processing pipeline
+REMOTE_HOST=your-pipeline-host
+REMOTE_PORT=8000
+
+# PostgreSQL
+PG_HOST=localhost
+PG_PORT=5432
+PG_DB=fragcomms
+PG_USER=fragcomms
+PG_PASS=your-database-password
+
+# Frontend (embed at build time)
+VITE_API_URL=https://yourdomain.com/api
+```

@@ -1,81 +1,77 @@
 ---
-title: "Quickstart"
-description: "Start building awesome documentation in minutes"
-icon: 'rocket'
+title: "Quickstart: from Discord login to first CS2 replay"
+description: "Go from zero to a synchronized CS2 replay with voice comms and AI transcripts. Covers Discord login, bot setup, sharecode entry, and playback."
 ---
 
-## Get started in three steps
+This guide walks you through everything you need to create your first FragComms replay — from logging in and adding the recording bot to your Discord server, through to opening a fully synchronized match review with per-player audio and transcripts.
 
-Get your documentation site running locally and make your first customization.
+<Steps>
+  <Step title="Log in with Discord">
+    Go to the FragComms site and click **Log in with Discord**. FragComms uses Discord OAuth for authentication, so no separate account or password is required. Grant the requested permissions (`identify`, `email`, `connections`) to complete sign-in.
+  </Step>
 
-### Step 1: Set up your local environment
+  <Step title="Invite the bot to your Discord server">
+    Before your next match, add the FragComms audio recording bot to your Discord server. The bot needs to be present in your voice channel to capture audio.
 
-<AccordionGroup>
-  <Accordion icon="copy" title="Clone your docs locally">
-    During the onboarding process, you created a GitHub repository with your docs content if you didn't already have one. You can find a link to this repository in your [dashboard](https://dashboard.mintlify.com).
-    
-    To clone the repository locally so that you can make and preview changes to your docs, follow the [Cloning a repository](https://docs.github.com/en/repositories/creating-and-managing-repositories/cloning-a-repository) guide in the GitHub docs.
-  </Accordion>
-  <Accordion icon="rectangle-terminal" title="Start the preview server">
-    1. Install the Mintlify CLI: `npm i -g mint`
-    2. Navigate to your docs directory and run: `mint dev`
-    3. Open `http://localhost:3000` to see your docs live!
-    
-    <Tip>Your preview updates automatically as you edit files.</Tip>
-  </Accordion>
-</AccordionGroup>
+    Visit the [invite bot page](/invite-bot) and click **Invite Bot**. You will be taken to the Discord authorization screen. Select the server you play in and confirm the permissions.
 
-### Step 2: Deploy your changes
+    <Note>
+      The bot must be in the voice channel **before** you start your CS2 match. If you invite it after the match has already begun, audio from the start of the session will not be captured.
+    </Note>
+  </Step>
 
-<AccordionGroup>
-  <Accordion icon="github" title="Install our GitHub app">
-    Install the Mintlify GitHub app from your [dashboard](https://dashboard.mintlify.com/settings/organization/github-app).
-    
-    Our GitHub app automatically deploys your changes to your docs site, so you don't need to manage deployments yourself.
-</Accordion>
-<Accordion icon="palette" title="Update your site name and colors">
-    For a first change, let's update the name and colors of your docs site.
+  <Step title="Play a CS2 match with the bot in your voice channel">
+    Join your Discord voice channel, then queue for a CS2 competitive or premier match. The FragComms bot will automatically record the session. Each player in the channel is recorded on a separate audio track.
 
-    1. Open `docs.json` in your editor.
-    2. Change the `"name"` field to your project name.
-    3. Update the `"colors"` to match your brand.
-    4. Save and see your changes instantly at `http://localhost:3000`.
+    Play your match as normal — you do not need to do anything else in Discord while the bot is active.
+  </Step>
 
-    <Tip>Try changing the primary color to see an immediate difference!</Tip>
-  </Accordion>
-</AccordionGroup>
+  <Step title="Go to Replay Library and click Add New Replay">
+    After your match, open FragComms and navigate to **Replay Library** (`/replays`). Click the **Add New Replay** button in the top-right corner. This opens the replay import flow, which has two stages: audio selection and match code entry.
+  </Step>
 
-### Step 3: Go live
+  <Step title="Select your audio recording">
+    The first stage shows all audio recordings captured by the bot for your account. Find the recording that matches your match session — recordings are listed by creation time and sampling rate. Click the recording to select it and proceed to the next stage.
+  </Step>
 
-<Accordion icon="rocket" title="Publish your docs">
-  1. Commit and push your changes.
-  2. Your docs will update and be live in moments!
-</Accordion>
+  <Step title="Enter your CS2 match sharecode">
+    In the match code entry stage, paste your CS2 match sharecode into the input field.
+
+    ```text
+    CSGO-xxxxx-xxxxx-xxxxx-xxxxx-xxxxx
+    ```
+
+    <Tip>
+      You can find your match sharecode in two places: in Steam under **Profile → Matches → Your Matches**, or on the end-of-match scoreboard in-game under **Download Match**. The code is always in the format shown above and is case-sensitive.
+    </Tip>
+  </Step>
+
+  <Step title="Click Create Replay and wait for processing">
+    Click **Create Replay**. A confirmation dialog will appear — click **Confirm** to start the replay pipeline. FragComms will fetch the CS2 demo using your sharecode, align it with the audio recording, and run AI transcription on each player's track.
+
+    Processing typically takes a few minutes. The page polls for completion and redirects you to the Replay Library automatically when the replay is ready.
+  </Step>
+
+  <Step title="Open the replay to review your comms">
+    Click your new replay in the Replay Library to open it. You will see the WebGPU map viewer with the match timeline, per-player audio controls (volume, mute), AI-generated transcripts, and live player stats including KDA, economy, and weapon state — all synchronized to the same tick clock.
+
+    Use the timeline scrubber to jump to a specific round or moment. Toggle individual player audio on or off to focus on one player's calls.
+  </Step>
+</Steps>
 
 ## Next steps
 
-Now that you have your docs running, explore these key features:
-
 <CardGroup cols={2}>
-
-<Card title="Write Content" icon="pen-to-square" href="/essentials/markdown">
-  Learn MDX syntax and start writing your documentation.
-</Card>
-
-<Card title="Customize style" icon="palette" href="/essentials/settings">
-  Make your docs match your brand perfectly.
-</Card>
-
-<Card title="Add code examples" icon="square-code" href="/essentials/code">
-  Include syntax-highlighted code blocks.
-</Card>
-
-<Card title="API documentation" icon="code" href="/api-reference/introduction">
-  Auto-generate API docs from OpenAPI specs.
-</Card>
-
+  <Card title="Replay viewer" icon="play" href="/features/replay-viewer">
+    Learn the full controls for the WebGPU map viewer, round navigation, and player tracking.
+  </Card>
+  <Card title="Audio sync" icon="waveform-lines" href="/features/audio-sync">
+    Understand how per-player audio tracks are aligned to the match timeline.
+  </Card>
+  <Card title="Transcripts" icon="file-lines" href="/features/transcripts">
+    Read and download AI-generated, time-coded transcripts for every player.
+  </Card>
+  <Card title="Player stats" icon="chart-bar" href="/features/player-stats">
+    Explore live KDA, economy, and weapon data as you scrub through the replay.
+  </Card>
 </CardGroup>
-
-<Note>
-  **Need help?** See our [full documentation](https://mintlify.com/docs) or join our [community](https://mintlify.com/community).
-</Note>

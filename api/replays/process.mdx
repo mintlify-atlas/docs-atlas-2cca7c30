@@ -1,0 +1,95 @@
+---
+title: "POST /api/replays/process — Start a new replay job"
+description: "Send an audio_id and CS2 sharecode to start the pipeline. Returns job_id for polling, with errors for invalid sharecode or missing audio."
+---
+
+Submit an audio recording ID and a CS2 match sharecode to kick off the replay processing pipeline. FragComms downloads the demo, aligns it with your audio recording, and produces a synchronized replay you can watch in the viewer. The job runs asynchronously — poll [GET /api/replays/jobs/:jobId](/api/replays/job-status) with the returned `job_id` to track progress.
+
+## Endpoint
+
+```
+POST /api/replays/process
+```
+
+## Authentication
+
+Required. Include your session cookie with the request.
+
+## Request body
+
+Send a JSON object with the following fields.
+
+<ParamField body="audio_id" type="string" required>
+  The ID of the audio recording to link to this replay. The recording must be accessible to your account. Obtain audio IDs from the `/api/audio` endpoint.
+</ParamField>
+
+<ParamField body="sharecode" type="string" required>
+  Your CS2 match sharecode. Must match the format `CSGO-xxxxx-xxxxx-xxxxx-xxxxx-xxxxx` where each segment is exactly five alphanumeric characters (case-insensitive — the API normalizes the prefix to uppercase).
+
+  Find your sharecode in-game: **Your profile → Matches → Share match code**.
+</ParamField>
+
+<ParamField body="replay_name" type="string">
+  A custom display name for the replay. If omitted, the replay is named `"Replay {sharecode}"`.
+</ParamField>
+
+<ParamField body="prompt" type="string">
+  An optional hint passed to the transcription and analysis stage, e.g. `"five-stack ranked match"`. Omit if you have no preference.
+</ParamField>
+
+## Response
+
+```json
+{
+  "success": true,
+  "message": "Replay pipeline initialized",
+  "job_id": "d3f1a2b4-89c0-4e6d-bf12-7a3c5e901234"
+}
+```
+
+<ResponseField name="success" type="boolean" required>
+  `true` when the pipeline has been successfully queued.
+</ResponseField>
+
+<ResponseField name="message" type="string" required>
+  Human-readable confirmation. Always `"Replay pipeline initialized"` on success.
+</ResponseField>
+
+<ResponseField name="job_id" type="string" required>
+  Unique identifier for the processing job. Pass this to [GET /api/replays/jobs/:jobId](/api/replays/job-status) to check progress.
+</ResponseField>
+
+<Note>
+Use the `job_id` to poll job status at [GET /api/replays/jobs/:jobId](/api/replays/job-status). Poll every 2–3 seconds until `status` is `"complete"` or `"failed"`.
+</Note>
+
+## Example
+
+```bash
+curl --request POST \
+  --url https://frags.ayayrom.cfd/api/replays/process \
+  --cookie "connect.sid=<your-session-cookie>" \
+  --header "Content-Type: application/json" \
+  --data '{
+    "audio_id": "7",
+    "sharecode": "CSGO-AB12C-DE34F-GH56I-JK78L-MN90O",
+    "replay_name": "Mirage clutch round",
+    "prompt": "five-stack ranked match"
+  }'
+```
+
+## Errors
+
+| Status | Code | Meaning |
+|---|---|---|
+| `400` | `missing_audio_id` | `audio_id` was not included in the request body. |
+| `400` | `missing` | `sharecode` was not provided or is empty. |
+| `400` | `invalid_format` | `sharecode` does not match `CSGO-xxxxx-xxxxx-xxxxx-xxxxx-xxxxx`. |
+| `400` | `too_long` | `sharecode` exceeds the maximum allowed length. |
+| `401` | — | Not authenticated. |
+| `404` | — | No audio recording found for the given `audio_id`, or you don't have access to it. |
+| `502` | — | The processing pipeline failed to accept the job. Try again shortly. |
+
+<Warning>
+A `502` response means the processing server could not be reached or rejected the request. This is a transient error — wait a few seconds and retry before assuming a permanent failure.
+</Warning>

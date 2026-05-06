@@ -1,0 +1,75 @@
+---
+title: "GET /api/user/connections — Fetch linked accounts"
+description: "Proxies Discord API v10 GET /users/@me/connections. Returns type, name, id, and verified for each linked service such as Steam or Twitch."
+---
+
+Retrieve the list of external accounts connected to your Discord profile. This is a live fetch from the Discord API using your current OAuth token, so the response always reflects your most recent connection state.
+
+## Endpoint
+
+```
+GET /api/user/connections
+```
+
+## Authentication
+
+Required. You must be authenticated via session cookie. Unauthenticated requests receive a `401` response.
+
+## Response
+
+Returns an array of Discord connection objects from Discord API v10 `GET /users/@me/connections`. Each element represents one linked external account.
+
+<ResponseField name="type" type="string" required>
+  The service identifier (e.g. `"steam"`, `"twitch"`, `"youtube"`, `"github"`).
+</ResponseField>
+
+<ResponseField name="name" type="string" required>
+  Your username on the connected service.
+</ResponseField>
+
+<ResponseField name="id" type="string" required>
+  Your user ID on the connected service.
+</ResponseField>
+
+<ResponseField name="verified" type="boolean" required>
+  Whether Discord has verified this connection.
+</ResponseField>
+
+Refer to the [Discord API documentation](https://discord.com/developers/docs/resources/user#connection-object) for the full connection object reference.
+
+## Errors
+
+| Status | Description |
+| ------ | ----------- |
+| `401`  | Not authenticated. |
+| `500`  | Failed to fetch connections from Discord. |
+
+## Example
+
+```bash
+curl https://frags.ayayrom.cfd/api/user/connections \
+  --cookie "connect.sid=<your-session-cookie>"
+```
+
+**Response**
+
+```json
+[
+  {
+    "type": "steam",
+    "name": "playerone",
+    "id": "76561198000000000",
+    "verified": true
+  },
+  {
+    "type": "twitch",
+    "name": "playerone_tv",
+    "id": "987654321",
+    "verified": true
+  }
+]
+```
+
+<Tip>
+  The Steam connection is particularly useful for CS2 player identification — it links your Steam ID directly to your Discord account, allowing FragComms to correlate in-game players with their Discord profiles automatically.
+</Tip>

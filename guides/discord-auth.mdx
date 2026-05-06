@@ -1,0 +1,72 @@
+---
+title: "Authenticate with your Discord account on FragComms"
+description: "FragComms uses Discord OAuth2 to sign you in — no separate password needed. Covers scopes, session lifetime, logout, and protected pages."
+---
+
+FragComms uses Discord OAuth2 for authentication. Because the FragComms Discord bot records your team's voice channel audio, tying your account to Discord ensures that your recordings, replays, and transcripts are always associated with the right person — no separate password required.
+
+<Note>
+  FragComms never sees or stores your Discord password. All authentication is handled directly by Discord's OAuth2 system.
+</Note>
+
+## Logging in
+
+<Steps>
+  <Step title="Go to the login page">
+    Navigate to the FragComms home page or visit `/login` directly. If you are not signed in, protected pages redirect you there automatically.
+  </Step>
+  <Step title="Click Continue with Discord">
+    Click the **Continue with Discord** button. A Discord authorization popup opens in a new window (600 × 700 px).
+  </Step>
+  <Step title="Authorize FragComms">
+    Review the permissions Discord lists for FragComms, then click **Authorize**. Discord handles the OAuth2 handshake and redirects back to the app.
+  </Step>
+  <Step title="You're in">
+    The popup closes and you are redirected to **Settings**, where you can confirm your account details and set your theme preference.
+  </Step>
+</Steps>
+
+## What FragComms requests
+
+FragComms requests three Discord OAuth2 scopes during login:
+
+| Scope | What it provides |
+|---|---|
+| `identify` | Your Discord user ID, username, and avatar |
+| `email` | Your account email address |
+| `connections` | Your linked accounts (for example, Steam) |
+
+The `connections` scope lets FragComms match your Discord identity to your Steam profile, which is used when building player stats in a replay.
+
+## After login
+
+Once authenticated, your session lasts **24 hours**. After that, you will be prompted to log in again. No action is required on your part — simply click **Continue with Discord** again to refresh your session.
+
+## Logging out
+
+To end your session manually:
+
+1. Click your avatar in the top-right corner of the navbar to open **Settings**.
+2. Scroll to the bottom of the **Account Settings** section.
+3. Click **Logout**.
+
+Your session cookie is cleared immediately and you are returned to the home page.
+
+## Protected pages
+
+The following pages require an active login. If you visit them while signed out, FragComms redirects you to the home page:
+
+<CardGroup cols={2}>
+  <Card title="Replay Library" icon="film" href="/features/replay-viewer">
+    Browse and open your team's processed replays.
+  </Card>
+  <Card title="Individual replays" icon="play" href="/features/replay-viewer">
+    View the interactive map, audio tracks, and stats for a specific match.
+  </Card>
+  <Card title="Audio import" icon="waveform-lines" href="/features/audio-sync">
+    Upload and sync Discord audio recordings to a CS2 match sharecode.
+  </Card>
+  <Card title="Settings" icon="gear" href="/guides/settings">
+    Manage your theme preference and account information.
+  </Card>
+</CardGroup>

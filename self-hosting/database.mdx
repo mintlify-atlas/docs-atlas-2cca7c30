@@ -1,0 +1,138 @@
+---
+title: "Configure the FragComms PostgreSQL database schema"
+description: "How to create the database and user, configure PG_ credentials, and understand the schema tables for users, replays, audio, and sessions."
+---
+
+FragComms stores user accounts, replay metadata, audio records, and session data in a PostgreSQL database. The web application connects using a persistent connection pool and reads or writes to the tables described below. The processing pipeline server owns the schema and runs migrations — the web app does not run any migrations itself.
+
+## Requirements
+
+- **PostgreSQL 14 or later.** FragComms uses standard SQL features and `ON CONFLICT` upserts. Any PostgreSQL 14+ installation works, including managed services such as Amazon RDS, Supabase, or Neon.
+
+## Schema overview
+
+The following tables are used by the FragComms web application. They are created and managed by the processing pipeline service — the web app expects them to already exist.
+
+### `users`
+
+Stores Discord user accounts. Created or updated on every OAuth login.
+
+| Column | Description |
+|---|---|
+| `discord_id` | Discord user ID (primary key) |
+| `created_at` | Timestamp of first login |
+| `last_accessed` | Timestamp of most recent login |
+| `discord_username` | Discord username at last login |
+| `avatar` | Discord avatar hash at last login |
+
+### `demos`
+
+Stores parsed CS2 demo file metadata.
+
+| Column | Description |
+|---|---|
+| `demo_id` | Primary key |
+| `map` | Map name (e.g. `de_dust2`) |
+| `length_ticks` | Demo length in ticks |
+| `score_t` | Final Terrorist-side score |
+| `score_ct` | Final Counter-Terrorist-side score |
+| `fetch_time` | When the demo was ingested |
+| `file_path` | Path to the raw `.dem` file on the processing server |
+
+### `audios`
+
+Stores generated audio file records.
+
+| Column | Description |
+|---|---|
+| `audio_id` | Primary key |
+| `creation_time` | When the audio was generated |
+| `sampling_rate` | Audio sampling rate in Hz |
+| `file_path` | Path to the audio file on the processing server |
+
+### `replays`
+
+Links a named replay to a demo and an optional audio track.
+
+| Column | Description |
+|---|---|
+| `replay_id` | Primary key |
+| `name` | Display name for the replay |
+| `demo_id` | Foreign key to `demos` |
+| `audio_id` | Foreign key to `audios` (nullable) |
+| `audio_offset` | Offset in seconds for audio synchronisation |
+| `audio_starts_first` | Whether the audio starts before the demo |
+
+### `media_access`
+
+Controls which users can access which audio recordings.
+
+| Column | Description |
+|---|---|
+| `audio_id` | Foreign key to `audios` |
+| `discord_id` | Foreign key to `users` |
+
+### `transcripts`
+
+Stores transcript files associated with audio recordings.
+
+| Column | Description |
+|---|---|
+| `audio_id` | Foreign key to `audios` |
+| `file_path` | Path to the transcript file |
+
+### `session`
+
+Stores Express session data, managed by [connect-pg-simple](https://github.com/voxpelli/node-connect-pg-simple). This table is **created automatically** on the first backend startup — you do not need to create it manually.
+
+## Creating the database and user
+
+Run the following commands to create a dedicated database and user for FragComms:
+
+```sql
+CREATE DATABASE fragcomms;
+CREATE USER fragcomms WITH PASSWORD 'your-secure-password';
+GRANT ALL PRIVILEGES ON DATABASE fragcomms TO fragcomms;
+```
+
+If you are using a schema other than `public`, grant usage on that schema as well:
+
+```sql
+GRANT USAGE ON SCHEMA public TO fragcomms;
+GRANT ALL PRIVILEGES ON ALL TABLES IN SCHEMA public TO fragcomms;
+GRANT ALL PRIVILEGES ON ALL SEQUENCES IN SCHEMA public TO fragcomms;
+```
+
+Or, using `psql` directly from the command line:
+
+```bash
+psql -U postgres -c "CREATE DATABASE fragcomms;"
+psql -U postgres -c "CREATE USER fragcomms WITH PASSWORD 'your-secure-password';"
+psql -U postgres -c "GRANT ALL PRIVILEGES ON DATABASE fragcomms TO fragcomms;"
+```
+
+## Connecting the web app
+
+Set the following environment variables in your `.env` file to point FragComms at your database. See [Environment variables](/self-hosting/environment) for the full variable reference.
+
+```env
+PG_HOST=localhost
+PG_PORT=5432
+PG_DB=fragcomms
+PG_USER=fragcomms
+PG_PASS=your-secure-password
+```
+
+The backend opens a connection pool to PostgreSQL on startup. If the credentials are wrong or the host is unreachable, the process will error when the first query runs.
+
+## Session table
+
+The `session` table used for Express session storage is created automatically by `connect-pg-simple` on the first backend startup. You do not need to create it manually. If you inspect your database after first run, you will see a `session` table with `sid`, `sess`, and `expire` columns.
+
+<Note>
+  The processing pipeline server owns and manages the rest of the schema. Deploy and run the processing pipeline first so that all required tables exist before starting the web application.
+</Note>
+
+<Warning>
+  Do not drop or modify the `session` table while the backend is running. Doing so will invalidate all active sessions and may crash the backend until it is restarted.
+</Warning>

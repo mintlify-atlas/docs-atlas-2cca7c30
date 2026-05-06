@@ -1,0 +1,50 @@
+---
+title: "POST /api/auth/logout — Sign out and end session"
+description: "Destroys your server-side session and clears connect.sid. Returns {status: 'Logged out'}. All protected endpoints return 401 after calling this."
+---
+
+Call this endpoint to sign out. FragComms destroys your server-side session record and instructs the browser to clear the session cookie. Any subsequent requests to protected endpoints will return `401 Unauthorized` until you log in again.
+
+## Endpoint
+
+```
+POST /api/auth/logout
+```
+
+## Authentication
+
+Required. You must have an active session (a valid `connect.sid` cookie) to call this endpoint.
+
+<Warning>
+Once logged out, your session cannot be recovered. You must complete the Discord OAuth2 flow again to regain access.
+</Warning>
+
+## Request
+
+No request body or query parameters are required.
+
+## Response
+
+```json
+{
+  "status": "Logged out"
+}
+```
+
+<ResponseField name="status" type="string" required>
+  Confirmation string. Always `"Logged out"` on success.
+</ResponseField>
+
+## Example
+
+```bash
+curl --request POST \
+  --url https://frags.ayayrom.cfd/api/auth/logout \
+  --cookie "connect.sid=<your-session-cookie>"
+```
+
+## After logout
+
+- The `connect.sid` cookie is cleared from your browser.
+- The server-side session record is deleted from the session store.
+- All protected endpoints (`/api/replays`, `/api/audio`, `/api/user`) will return `401` until you authenticate again via [GET /api/auth/discord](/api/auth/discord-login).

@@ -1,0 +1,82 @@
+---
+title: "GET /api/audio/:id/transcriptions — Fetch transcripts"
+description: "Returns an object keyed by Discord ID, mapping each player to their speech segments with start, end, and text fields. Returns {} if pending."
+---
+
+Retrieve speech transcriptions for all players in an audio recording. The response is a single object keyed by each player's Discord ID, with each value containing their time-coded transcript segments. If transcription is still in progress or no audio was captured for a player, an empty object is returned.
+
+## Endpoint
+
+```
+GET /api/audio/:id/transcriptions
+```
+
+## Authentication
+
+Required. You must be authenticated via session cookie. Unauthenticated requests receive a `401` response.
+
+## Path parameters
+
+<ParamField path="id" type="string" required>
+  The audio recording ID, as returned by [`GET /api/audio`](/api/audio/list).
+</ParamField>
+
+## Response
+
+Returns an object keyed by Discord ID. Each value is an array of transcript segments for that player.
+
+<ResponseField name="{discord_id}" type="array">
+  Key is the player's Discord ID (e.g. `"123456789012345678"`). Value is an array of transcript segments for that player.
+
+  <Expandable title="segment properties">
+    <ResponseField name="start" type="number" required>
+      Segment start time in seconds from the beginning of the recording.
+    </ResponseField>
+
+    <ResponseField name="end" type="number" required>
+      Segment end time in seconds from the beginning of the recording.
+    </ResponseField>
+
+    <ResponseField name="text" type="string" required>
+      Transcribed speech for this segment.
+    </ResponseField>
+  </Expandable>
+</ResponseField>
+
+## Errors
+
+| Status | Description |
+| ------ | ----------- |
+| `401`  | Not authenticated. |
+| `500`  | Server error while fetching transcripts. |
+
+## Example
+
+```bash
+curl https://frags.ayayrom.cfd/api/audio/a1b2c3d4-e5f6-7890-abcd-ef1234567890/transcriptions \
+  --cookie "connect.sid=<your-session-cookie>"
+```
+
+**Response**
+
+```json
+{
+  "123456789012345678": [
+    { "start": 0.0, "end": 2.4, "text": "Go B, I have smoke." },
+    { "start": 5.1, "end": 7.8, "text": "He's peeking mid, watch out." }
+  ],
+  "987654321098765432": [
+    { "start": 3.2, "end": 5.0, "text": "Flashing long, going in." }
+  ]
+}
+```
+
+**Empty response (transcription pending or no audio recorded)**
+
+```json
+{}
+```
+
+<Note>
+  The endpoint returns `{}` if transcription is still processing or if no audio was recorded for any player in the session. Check back after a short delay if you expect transcripts to be available.
+</Note>

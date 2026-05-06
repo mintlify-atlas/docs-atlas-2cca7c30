@@ -1,0 +1,68 @@
+---
+title: "GET /api/user/profile — Fetch your Discord profile"
+description: "Proxies Discord API v10 GET /users/@me using your OAuth token. Returns live profile data: username, avatar, email, and global_name."
+---
+
+Retrieve your Discord user profile as returned by the Discord API. This is a live fetch using your current OAuth token, so the data always reflects your up-to-date Discord profile — including your username, avatar, and email if you have granted the `email` scope.
+
+## Endpoint
+
+```
+GET /api/user/profile
+```
+
+## Authentication
+
+Required. You must be authenticated via session cookie. Unauthenticated requests receive a `401` response.
+
+## Response
+
+Returns the Discord user object from Discord API v10 `GET /users/@me`. The exact shape of the response is defined by Discord and may include the following fields:
+
+| Field | Type | Description |
+| ----- | ---- | ----------- |
+| `id` | string | Your Discord user ID (snowflake). |
+| `username` | string | Your Discord username. |
+| `discriminator` | string | Legacy four-digit discriminator (e.g. `"0"` for new usernames). |
+| `avatar` | string \| null | Avatar image hash, or `null` if no avatar is set. |
+| `email` | string \| null | Your email address, if the `email` OAuth scope was granted. |
+| `verified` | boolean | Whether your email is verified on Discord. |
+| `global_name` | string \| null | Your display name if different from your username. |
+
+Refer to the [Discord API documentation](https://discord.com/developers/docs/resources/user#user-object) for the full field reference.
+
+## Errors
+
+| Status | Description |
+| ------ | ----------- |
+| `401`  | Not authenticated. |
+| `500`  | Failed to fetch profile from Discord. |
+
+## Example
+
+```bash
+curl https://frags.ayayrom.cfd/api/user/profile \
+  --cookie "connect.sid=<your-session-cookie>"
+```
+
+**Response**
+
+```json
+{
+  "id": "123456789012345678",
+  "username": "playerone",
+  "discriminator": "0",
+  "global_name": "Player One",
+  "avatar": "a_1a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d",
+  "email": "playerone@example.com",
+  "verified": true
+}
+```
+
+<Note>
+  This endpoint forwards your OAuth token directly to Discord and returns the live response. The data matches exactly what Discord currently has on record for your account.
+</Note>
+
+## Related endpoint
+
+**`GET /api/user/:id`** — Looks up a Discord user by their Discord ID (snowflake). FragComms first checks its own database for the username; if not found, it queries the Discord bot API. Returns `{ username, source }` where `source` is `"database"` or `"discord_api"`. Returns `404` if the user does not exist. Requires authentication.

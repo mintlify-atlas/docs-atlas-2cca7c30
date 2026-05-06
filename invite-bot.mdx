@@ -1,0 +1,83 @@
+---
+title: "Invite the FragComms audio recording bot to Discord"
+description: "Add the FragComms Discord bot to your server to capture separate voice tracks per player during CS2 matches. Required before replay creation."
+---
+
+The FragComms bot is a Discord application that joins your voice channel and records audio during your CS2 matches. It captures each participant on a separate track, which gives FragComms the per-player audio it needs to sync with your match replay and generate individual transcripts. Without the bot, there is no audio to attach to a replay.
+
+## How it works
+
+When the bot is in a voice channel, it listens to and records every participant's microphone input independently. This means the replay viewer can give you separate volume and mute controls for each player — you can isolate one player's calls, mute yourself, or lower the volume of a specific teammate without affecting the others.
+
+The bot records only while it is active in the channel. It does not log messages, access server content outside the voice channel, or persist data beyond the current session's audio capture.
+
+After the match, the recording is available in your FragComms account under **Audio Selection** when you create a new replay.
+
+## Adding the bot to your server
+
+<Steps>
+  <Step title="Go to the invite bot page">
+    In FragComms, navigate to `/invite-bot`. You will see the FragComms bot page with an **Invite Bot** button. The link is generated dynamically from the backend and includes the correct OAuth scopes and permissions.
+  </Step>
+
+  <Step title="Click Invite Bot">
+    Click the **Invite Bot** button. You will be redirected to Discord's OAuth authorization page.
+
+    If you need to share the invite link with a server admin instead of doing it yourself, click **Copy Invite Link** on the same page to copy the URL to your clipboard.
+  </Step>
+
+  <Step title="Select your server and authorize">
+    On the Discord authorization screen, choose the server you want to add the bot to from the dropdown. Review the requested permissions and click **Authorize**.
+
+    The bot uses two OAuth scopes:
+
+    - `bot` — allows the application to join your server as a bot user.
+    - `applications.commands` — registers slash commands in the server.
+
+    The bot requests the permissions it needs to join and listen in voice channels.
+  </Step>
+
+  <Step title="Confirm the bot is in your server">
+    After authorization, the FragComms bot will appear in your server's member list. You can verify it is present by checking the **Members** list or looking for it in the voice channel when it joins.
+  </Step>
+</Steps>
+
+## When the bot records
+
+The bot records audio only when it is actively in a voice channel with other participants. It starts capturing as soon as it joins and stops when it leaves or the session ends.
+
+<Note>
+  The bot must be in the voice channel **before** your CS2 match starts. If you add it mid-match, audio from the start of the session will be missing and the recording may not align correctly with the match timeline.
+</Note>
+
+## Bot permissions
+
+The bot is authorized with the following Discord OAuth scopes:
+
+| Scope                  | Purpose                                                   |
+| ---------------------- | --------------------------------------------------------- |
+| `bot`                  | Adds the bot as a member of your Discord server.          |
+| `applications.commands`| Registers slash commands for the bot in your server.      |
+
+The bot needs permission to connect to and speak in voice channels in order to listen and record. These permissions are requested during the Discord authorization step.
+
+<Tip>
+  If the bot cannot join your voice channel, check that the channel's permission overrides allow bot roles to **Connect** and **Speak**. You can configure this in **Server Settings → Channels → Permissions**.
+</Tip>
+
+## How the invite link is generated
+
+The **Invite Bot** button on the `/invite-bot` page fetches the invite URL dynamically from the backend at `GET /api/getBotInviteLink`. The endpoint constructs the URL using the configured `CLIENT_ID` and the OAuth scopes `bot` and `applications.commands` with full administrator permissions (`permissions=8`). The URL is returned as `{ url: "https://discord.com/oauth2/authorize?..." }`.
+
+This means the invite link always reflects the current bot configuration — no hard-coded URLs.
+
+## Next steps
+
+<CardGroup cols={2}>
+  <Card title="Quick start" icon="rocket" href="/quickstart">
+    Walk through the full process of creating your first replay after the bot is set up.
+  </Card>
+  <Card title="Audio sync" icon="waveform-lines" href="/features/audio-sync">
+    Learn how per-player audio tracks are aligned to the CS2 match timeline.
+  </Card>
+</CardGroup>

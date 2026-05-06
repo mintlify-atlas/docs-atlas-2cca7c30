@@ -1,0 +1,98 @@
+---
+title: "Self-hosting FragComms: architecture and setup guide"
+description: "Run the FragComms Express backend and Vite frontend on your own infrastructure. Requires Node.js, PostgreSQL, and a separate processing pipeline."
+---
+
+Self-hosting FragComms means running the Express API backend and the Vite React frontend on your own infrastructure. The web application connects to a separate replay **processing pipeline** (a Python FastAPI service) that handles demo ingestion and audio generation — you must operate that service independently. This guide covers the web application only.
+
+## Prerequisites
+
+Before you start, make sure you have the following in place:
+
+<CardGroup cols={2}>
+  <Card title="Node.js 18+" icon="node">
+    The backend runs with [tsx](https://github.com/privatenumber/tsx) and the CI pipeline tests against Node.js 24. Node.js 18 is the minimum supported version.
+  </Card>
+  <Card title="PostgreSQL 14+" icon="database">
+    FragComms stores users, replays, audio records, and session data in PostgreSQL. See [Database setup](/self-hosting/database) for the full schema.
+  </Card>
+  <Card title="Discord application" icon="discord">
+    Required for OAuth login and the invite-link endpoint. You need a Discord app with a bot token and OAuth2 credentials configured.
+  </Card>
+  <Card title="Processing pipeline" icon="server">
+    A separately hosted Python FastAPI service that processes `.dem` replay files and generates audio. FragComms connects to it over the network via `REMOTE_HOST` and `REMOTE_PORT`.
+  </Card>
+</CardGroup>
+
+## Architecture
+
+FragComms is split into two processes that you run from the same repository root:
+
+| Process | Default port | Command |
+|---|---|---|
+| Express API backend | `5000` | `npm run backend` |
+| Vite React frontend | `5173` | `npm run frontend` |
+
+The backend exposes all routes under `/api`. In production, a reverse proxy (such as nginx or Caddy) should sit in front of both processes, terminating TLS and routing `/api/*` to port `5000` and everything else to port `5173` (or the compiled `dist/` folder).
+
+The backend also connects outward to your processing pipeline at `REMOTE_HOST:REMOTE_PORT` to trigger replay and audio jobs.
+
+<Info>
+  The Vite dev server binds to `0.0.0.0` and exposes the `--host` flag, making it reachable on your local network. In production, serve the compiled `dist/` output instead.
+</Info>
+
+## Running in development
+
+`npm run dev` starts both the backend and frontend concurrently in a single terminal:
+
+```bash
+npm install        # Install dependencies
+npm run dev        # Start backend (port 5000) + frontend (port 5173)
+```
+
+Individual processes can be started separately if needed:
+
+```bash
+npm run backend    # Backend only — port 5000
+npm run frontend   # Frontend only — port 5173, bound to 0.0.0.0
+```
+
+<Note>
+  The backend loads environment variables from a `.env` file in the project root via dotenv. Create this file before running any command. See [Environment variables](/self-hosting/environment) for the full list.
+</Note>
+
+## Running in production
+
+Build the React frontend first, then serve the compiled output behind a reverse proxy while keeping the backend process running:
+
+```bash
+npm run build      # Compile frontend to dist/ and type-check
+npm run backend    # Run the Express API backend (port 5000)
+```
+
+The `npm run build` command runs `vite build && tsc -b`. The resulting `dist/` directory contains the static frontend assets. Point your reverse proxy at `dist/` for the frontend and proxy `/api/*` to `http://localhost:5000`.
+
+<Warning>
+  Set `NODE_ENV` to anything other than `"development"` in production. When `NODE_ENV` is not `"development"`, the session cookie `secure` flag is set to `true`, which requires HTTPS. Serving FragComms over plain HTTP in production will break authentication.
+</Warning>
+
+## npm scripts reference
+
+```bash
+npm run dev       # Start both backend and frontend (development)
+npm run backend   # Backend only (port 5000)
+npm run frontend  # Frontend only (port 5173, with --host)
+npm run build     # Build frontend for production
+npm run test      # Run tests with verbose output
+```
+
+## Next steps
+
+<CardGroup cols={2}>
+  <Card title="Environment variables" icon="sliders" href="/self-hosting/environment">
+    All required and optional variables for the backend, Discord OAuth, and the processing pipeline connection.
+  </Card>
+  <Card title="Database setup" icon="database" href="/self-hosting/database">
+    How to create the PostgreSQL database, configure connection credentials, and understand the schema.
+  </Card>
+</CardGroup>

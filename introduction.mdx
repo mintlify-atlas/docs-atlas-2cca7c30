@@ -1,0 +1,59 @@
+---
+title: "FragComms: review CS2 matches with synced voice comms"
+description: "FragComms syncs your Discord voice recordings to CS2 match replays so teams can analyze what was called, when, and what outcome followed."
+---
+
+FragComms is a web platform for Counter-Strike 2 teams that ties your Discord voice communications directly to a match replay. Instead of watching a demo and trying to recall what was said in a particular round, you open a single synchronized view — map positions, round events, per-player audio, and AI-generated transcripts all locked to the same timeline.
+
+## What is FragComms
+
+FragComms combines three inputs — a CS2 match sharecode, a Discord voice recording made by the FragComms bot, and an AI transcription pipeline — and turns them into an interactive replay you can scrub, pause, and annotate.
+
+The replay viewer is built on WebGPU, which means map rendering runs directly on the GPU in your browser. As you navigate through rounds, player positions, health, economy, and weapon states update every tick. Audio plays in sync with the game timeline, and transcripts appear alongside the action so you can read what each player said without switching tabs.
+
+## Key concepts
+
+<AccordionGroup>
+  <Accordion title="Replays">
+    A replay is the central object in FragComms. It is created by combining a CS2 match sharecode with a voice recording. FragComms fetches the official CS2 demo using the sharecode, then aligns the audio to the demo's tick timeline.
+
+    Each replay stores the map, round scores, per-player stats, the linked audio recording, and the AI transcripts. You can browse all your replays in the **Replay Library** at `/replays`.
+  </Accordion>
+  <Accordion title="Audio recordings">
+    The FragComms Discord bot records audio from your voice channel during the match. It captures each participant's voice on a separate track, which lets the replay viewer give you individual volume and mute controls per player.
+
+    Audio recordings appear in the **Audio Selection** step when you create a new replay. Each recording is identified by the time it was made and its sampling rate.
+  </Accordion>
+  <Accordion title="Transcripts">
+    After a replay is processed, FragComms runs each player's audio track through an AI speech-to-text model (NVIDIA Parakeet). The resulting transcripts are time-coded to match game events, so you can read what a teammate said at the exact moment a round was lost or won.
+
+    Transcripts are viewable in the replay viewer and are available for download via the API.
+  </Accordion>
+</AccordionGroup>
+
+## Who it's for
+
+FragComms is built for CS2 players who review their matches as a team. It is most useful when:
+
+- Your team uses Discord voice chat during ranked or competitive matches.
+- You want to understand communication patterns — rotations called too late, smokes miscounted, or economy decisions made without full team buy-in.
+- You are a coach or analyst who reviews demos and wants to correlate in-game events with what was actually said.
+
+FragComms requires a Discord account to log in. The voice recording bot must be in your server before your match starts, and you need your CS2 match sharecode (available in Steam or the in-game end-of-match screen) to link the audio to the correct demo.
+
+## Where to go next
+
+<CardGroup cols={2}>
+  <Card title="Quick start" icon="rocket" href="/quickstart">
+    Go from zero to your first synchronized replay in a few minutes.
+  </Card>
+  <Card title="Invite the bot" icon="discord" href="/invite-bot">
+    Add the FragComms recording bot to your Discord server.
+  </Card>
+  <Card title="Replay viewer" icon="play" href="/features/replay-viewer">
+    Learn how to use the WebGPU map viewer, audio controls, and round navigation.
+  </Card>
+  <Card title="Transcripts" icon="file-lines" href="/features/transcripts">
+    Explore AI-generated, time-coded transcripts for each player.
+  </Card>
+</CardGroup>

@@ -1,0 +1,53 @@
+---
+title: "Reading and downloading FragComms voice transcripts"
+description: "AI-generated, time-coded transcripts appear in the replay viewer's right panel. Click any line to seek, filter by player, and export as text."
+---
+
+The transcript panel shows a time-ordered record of everything your team said during the match. Each entry is generated automatically from the Discord voice recordings and tied to a specific moment in the replay timeline. You can read along as the match plays, click any line to jump to that moment, and filter the view to focus on a single player.
+
+## What you see
+
+The transcript panel appears on the right side of the replay viewer. Each entry in the panel shows:
+
+- The **player's Discord username** in blue
+- The **round number and time range within the round** in which they spoke, shown in purple monospace text (for example, `[Round 4] [0:12-0:15]`)
+- The **absolute timestamp** within the full recording in gray monospace text
+- The **transcribed text** of what they said
+
+Entries are listed in chronological order. The panel scrolls automatically to keep the currently active entry centered as the replay plays. If you scroll manually, auto-scroll pauses until you re-enable it using the sync button in the panel header.
+
+The currently active entry — the one matching the replay's current time — is highlighted with a cyan border and background.
+
+## Time-coding
+
+Every transcript entry is aligned to the replay clock using the same audio sync offset applied to the audio tracks. When the replay reaches a moment where a player was speaking, their entry highlights in the panel and the auto-scroll centers it in view.
+
+Clicking any transcript entry seeks the replay to the start of that speech segment. This lets you quickly navigate to the exact moment a specific call was made without manually scrubbing the progress bar.
+
+<Tip>
+  Use the transcript panel as a fast navigation tool during review sessions. If you remember a teammate saying something specific, scan the panel and click the entry to jump straight to it.
+</Tip>
+
+## Per-player filtering
+
+Muting a player in the [audio controls bar](/features/audio-sync) dims their transcript entries to 30% opacity so you can focus on the players you care about. Entries are not removed — they remain in the list but are visually de-emphasized.
+
+Clicking a player's avatar in the audio controls bar activates a focus filter for that player. When a filter is active, all other players' entries are dimmed and only the filtered player's entries are shown at full opacity. Click the same avatar again to clear the filter.
+
+Both controls work together: a muted player's entries remain dimmed even when no filter is active.
+
+## Downloading transcripts
+
+To export the full transcript as a text file, open the **actions menu** (three-dot icon) in the top-right corner of the transcript panel and select **Download Transcript**. The file includes every player's lines in chronological order, with timestamps and player names, formatted as plain text.
+
+You can also download the underlying audio recording from the same menu. See [downloading audio](/features/audio-sync#downloading-audio) for details.
+
+## AI transcription
+
+Transcripts are generated server-side using NVIDIA Parakeet ASR, processed through a WhisperX-compatible pipeline. Transcription runs automatically after a replay is created — no action is required on your part.
+
+<Note>
+  Transcription takes place after the replay is processed. If you open a replay shortly after creating it, the transcript panel may show "No transcripts generated yet." Wait a few minutes and refresh the page.
+</Note>
+
+The transcription pipeline produces both a raw text output and a cleaned version. The panel displays the raw text by default, which preserves filler words and partial sentences as spoken. Accuracy depends on audio quality — background noise, multiple people talking at once, and low microphone volume can reduce transcription quality.

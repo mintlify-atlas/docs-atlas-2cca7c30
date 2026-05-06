@@ -1,0 +1,67 @@
+---
+title: "GET /api/audio — List available audio recordings"
+description: "Returns all audio recordings you can access that are not yet linked to a replay, ordered by creation time. Used to select audio before replay creation."
+---
+
+Retrieve all audio recordings you have access to that have not yet been attached to a replay. The list is ordered by creation time, newest first.
+
+## Endpoint
+
+```
+GET /api/audio
+```
+
+## Authentication
+
+Required. You must be authenticated via session cookie. Unauthenticated requests receive a `401` response.
+
+## Response
+
+Returns an array of audio objects. Each object represents a single recording that is not yet linked to a replay.
+
+<ResponseField name="audio_id" type="string" required>
+  Unique identifier for the audio recording.
+</ResponseField>
+
+<ResponseField name="creation_time" type="string" required>
+  ISO 8601 timestamp indicating when the recording was created.
+</ResponseField>
+
+<ResponseField name="sampling_rate" type="number" required>
+  Audio sampling rate of the recording, in Hz (e.g. `48000`).
+</ResponseField>
+
+## Errors
+
+| Status | Description |
+| ------ | ----------- |
+| `401`  | Not authenticated. |
+| `500`  | Database error. |
+
+## Example
+
+```bash
+curl https://frags.ayayrom.cfd/api/audio \
+  --cookie "connect.sid=<your-session-cookie>"
+```
+
+**Response**
+
+```json
+[
+  {
+    "audio_id": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+    "creation_time": "2025-05-01T18:32:11.000Z",
+    "sampling_rate": 48000
+  },
+  {
+    "audio_id": "f9e8d7c6-b5a4-3210-fedc-ba9876543210",
+    "creation_time": "2025-04-28T09:14:55.000Z",
+    "sampling_rate": 48000
+  }
+]
+```
+
+<Note>
+  Only recordings that are **not yet linked to a replay** appear in this list. Once an audio recording is attached to a replay, it will no longer be returned here.
+</Note>

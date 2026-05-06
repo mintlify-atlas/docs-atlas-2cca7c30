@@ -1,0 +1,85 @@
+---
+title: "Live player stats: KDA, economy, and match scoreboard"
+description: "Player cards update live with KDA, money, and weapon as you scrub. The Mic Usage panel and full Match Stats scoreboard appear below the map."
+---
+
+Every stat shown in the replay viewer updates in real time as the replay plays or as you scrub through rounds. Kills, deaths, assists, money, and weapons are all derived from the match events recorded in the demo — the same data CS2 itself uses — so the numbers always reflect exactly what happened at the moment you are viewing.
+
+## Player cards
+
+Each player in the match has a card displayed in one of the two team panels flanking the map canvas. Counter-Terrorist players appear in the left panel (blue), and Terrorist players appear in the right panel (yellow). At halftime the panels swap sides to match the team side change on the map.
+
+Each player card shows:
+
+- **Player name** — the in-game Steam display name, or the Steam ID if no name is available
+- **Current weapon** — the weapon the player is holding at the current replay tick
+- **KDA** — kills, deaths, and assists formatted as `0K / 0D / 0A`
+- **Money balance** — the player's current cash, formatted as a dollar amount
+- **Health bar** — a circular ring indicating remaining HP; the card dims when the player is dead
+
+While the replay data is loading, placeholder cards with an animated pulse are shown in both panels.
+
+## KDA tracking
+
+Kills, deaths, and assists are calculated from the player death events embedded in the match demo. As the replay advances, only the deaths that occurred at or before the current tick are counted. This means KDA reflects the state of the match at the exact moment you are watching — scrub backward and kills are removed, scrub forward and they accumulate.
+
+- A **kill** is recorded when a player delivers the killing blow to an opponent.
+- A **death** is recorded when a player is killed by any means.
+- An **assist** is recorded when a player dealt damage to an enemy that another player finished off.
+
+## Economy tracking
+
+The money balance shown on each player card updates based on balance change events in the match data. These events fire whenever a player's cash changes — at round start, after a kill reward, after a purchase, or at any other point the game modifies their balance. The displayed balance always reflects the player's cash at the current replay tick.
+
+## Weapon display
+
+The current weapon shown on each player card is derived from weapon change events in the demo. When the replay reaches a tick where a player switched weapons, their card updates to show the new weapon name. The weapon name matches the CS2 internal name for the item.
+
+## Audio stats (Mic Usage panel)
+
+At the bottom of the replay page, below the match stats table, the **Mic Usage** panel shows how much each player spoke across the entire match. The panel contains two views side by side:
+
+- **Bar chart**: each player gets a filled bar representing their share of total speaking time, with their name, total duration (e.g. `1m 23s`), and percentage labeled alongside.
+- **Pie chart**: a proportional breakdown of speaking time across all players, color-coded with a legend.
+
+Both views are sorted so the player who spoke the most appears first. Players with no transcript data are shown as empty slots.
+
+<Info>
+  The Mic Usage panel is based on transcript segment timestamps, not raw audio duration. It measures how long each player was speaking according to the ASR output, not how long they had their microphone open.
+</Info>
+
+## Post-match scoreboard
+
+Scroll down below the map to find the **Match Stats** table — a full scoreboard covering the entire match. The table includes both teams and the following columns for each player:
+
+| Column | Description |
+|---|---|
+| Kills | Total enemy kills |
+| Deaths | Total deaths |
+| Assists | Kills where this player assisted |
+| ADR | Average damage per round |
+| HS Kills | Kills secured with headshots |
+| HS% | Percentage of kills that were headshots |
+| Util Damage | Damage dealt with grenades and molotovs |
+| Util ADR | Average utility damage per round |
+| First Kills | Rounds where this player got the opening frag |
+| First Deaths | Rounds where this player died first |
+| KAST Rounds | Rounds with Kill, Assist, Survived, or Traded impact |
+| 3K / 4K / 5K | Rounds with exactly 3, 4, or 5 kills |
+| KAST% | Percentage of rounds with KAST impact |
+| Damage | Total damage dealt to opponents |
+
+Hover over any column header to see a tooltip description of what that stat measures. The CT team rows are shown in blue and the T team rows in yellow, with a divider row separating the two sides.
+
+<Note>
+  Post-match stats are loaded separately from the live replay data. If a stat cell shows `--`, the server has not yet computed that stat for this replay, or the value was not available in the match data.
+</Note>
+
+<CardGroup cols={2}>
+  <Card title="Audio sync" icon="waveform-lines" href="/features/audio-sync">
+    Learn how per-player audio tracks are aligned to the match timeline.
+  </Card>
+  <Card title="Transcripts" icon="file-lines" href="/features/transcripts">
+    Read about AI-generated voice transcripts and how to navigate with them.
+  </Card>
+</CardGroup>

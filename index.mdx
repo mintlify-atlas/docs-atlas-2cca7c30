@@ -1,133 +1,61 @@
 ---
-title: "Introduction"
-description: "Welcome to the new home for your documentation"
-icon: 'star'
+title: "FragComms: CS2 Replay Analysis with Voice Comms"
+description: "FragComms syncs your Discord voice recordings to CS2 match replays, giving teams a WebGPU-powered map viewer with per-player audio, transcripts, and live stats."
 ---
 
-## Setting up
+FragComms is a web platform for Counter-Strike 2 players that synchronizes Discord voice communications with match replays. After your match, review every round with a fully interactive map viewer — complete with synced audio, AI-generated transcripts, and real-time player stats — so your team can analyze what was said, when, and whether it led to a win or a loss.
 
-Get your documentation site up and running in minutes.
-
-<Card
-  title="Start here"
-  icon="rocket"
-  href="/quickstart"
-  horizontal
->
-  Follow our three step quickstart guide.
-</Card>
-
-## Make it yours
-
-Design a docs site that looks great and empowers your users.
-
-<Columns cols={2}>
-  <Card
-    title="Edit locally"
-    icon="pen-to-square"
-    href="/development"
-  >
-    Edit your docs locally and preview them in real time.
+<CardGroup cols={2}>
+  <Card title="Quick Start" icon="rocket" href="/quickstart">
+    Create your first replay in under 10 minutes — from Discord bot invite to synchronized comms playback.
   </Card>
-  <Card
-    title="Customize your site"
-    icon="palette"
-    href="/essentials/settings"
-  >
-    Customize the design and colors of your site to match your brand.
+  <Card title="Invite the Bot" icon="discord" href="/invite-bot">
+    Add the FragComms Discord bot to your server to start recording voice channel audio automatically.
   </Card>
-    <Card
-    title="Set up navigation"
-    icon="map"
-    href="/essentials/navigation"
-  >
-    Organize your docs to help users find what they need and succeed with your product.
+  <Card title="Replay Viewer" icon="play" href="/features/replay-viewer">
+    Explore the WebGPU-powered map playback, round navigation, and player tracking controls.
   </Card>
-  <Card
-    title="API documentation"
-    icon="terminal"
-    href="/api-reference/introduction"
-  >
-    Auto-generate API documentation from OpenAPI specifications.
+  <Card title="API Reference" icon="code" href="/api/auth/discord-login">
+    Full REST API documentation for replays, audio, transcripts, and user management.
   </Card>
-</Columns>
+</CardGroup>
 
-## Create beautiful pages
+## How FragComms works
 
-Everything you need to create world-class documentation.
+FragComms connects three systems — Discord, CS2 match data, and an AI transcription pipeline — into a single review experience.
 
-<Columns cols={2}>
-  <Card
-    title="Write with MDX"
-    icon="pen-fancy"
-    href="/essentials/markdown"
-  >
-    Use MDX to style your docs pages.
-  </Card>
-  <Card
-    title="Code samples"
-    icon="code"
-    href="/essentials/code"
-  >
-    Add sample code to demonstrate how to use your product.
-  </Card>
-  <Card
-    title="Images"
-    icon="image"
-    href="/essentials/images"
-  >
-    Display images and other media.
-  </Card>
-  <Card
-    title="Reusable snippets"
-    icon="recycle"
-    href="/essentials/reusable-snippets"
-  >
-    Write once and reuse across your docs.
-  </Card>
-</Columns>
+<Steps>
+  <Step title="Invite the bot to your Discord server">
+    Add the FragComms bot to your server. It will record voice channel audio whenever you play a match with teammates.
+  </Step>
+  <Step title="Play your CS2 match">
+    Play normally. The bot captures each player's audio in separate tracks throughout the match.
+  </Step>
+  <Step title="Create a replay">
+    After the match, go to your **Replay Library**, select your audio recording, and enter your CS2 match sharecode. FragComms fetches the demo and processes everything together.
+  </Step>
+  <Step title="Review your comms">
+    Open the replay to see an interactive map with synchronized audio, per-player volume and mute controls, AI transcripts, KDA stats, and round-by-round navigation.
+  </Step>
+</Steps>
 
-## Make your content agent ready
+## Key features
 
-Make your docs work for humans and AI agents alike.
+<CardGroup cols={2}>
+  <Card title="WebGPU Map Viewer" icon="map" href="/features/replay-viewer">
+    Pan, zoom, and scrub through CS2 maps rendered in real time. Player positions, health, and team sides update every tick.
+  </Card>
+  <Card title="Audio Sync" icon="waveform-lines" href="/features/audio-sync">
+    Separate per-player audio tracks are automatically aligned to the match timeline, with volume and mute controls per player.
+  </Card>
+  <Card title="AI Transcripts" icon="file-lines" href="/features/transcripts">
+    Every player's voice is transcribed using NVIDIA Parakeet. Transcripts are time-coded to match game events and are downloadable.
+  </Card>
+  <Card title="Player Stats" icon="chart-bar" href="/features/player-stats">
+    Live KDA, money balance, and weapon tracking per player. Stats update as you scrub through rounds.
+  </Card>
+</CardGroup>
 
-<Columns cols={2}>
-  <Card
-    title="Prompt component"
-    icon="robot"
-    href="/agent-ready/prompt"
-  >
-    Embed shareable AI prompts readers can copy or open in Cursor.
-  </Card>
-  <Card
-    title="Visibility"
-    icon="eye"
-    href="/agent-ready/visibility"
-  >
-    Show different content to humans and agents reading your docs.
-  </Card>
-  <Card
-    title="Contextual menu"
-    icon="bolt"
-    href="/agent-ready/contextual"
-  >
-    Give readers one-click access to Claude, ChatGPT, Cursor, and more.
-  </Card>
-  <Card
-    title="AI coding tools"
-    icon="wand-magic-sparkles"
-    href="/ai-tools/claude-code"
-  >
-    Set up Claude Code, Cursor, or Windsurf with Mintlify's skill.
-  </Card>
-</Columns>
-
-## Need inspiration?
-
-<Card
-  title="See complete examples"
-  icon="stars"
-  href="https://mintlify.com/customers"
->
-  Browse our showcase of exceptional documentation sites.
-</Card>
+<Note>
+  FragComms requires a Discord account for login. The voice recording bot must be in your server before your match starts to capture audio.
+</Note>

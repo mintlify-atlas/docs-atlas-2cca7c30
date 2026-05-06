@@ -1,0 +1,73 @@
+---
+title: "GET /api/auth/discord — Start Discord OAuth login"
+description: "Initiates the Discord OAuth2 flow by redirecting to Discord's authorization page. Requests identify, email, and connections scopes."
+---
+
+Navigate your browser (or a popup window) to this endpoint to begin the OAuth2 login flow. FragComms will redirect you to Discord, where you authorize access, and Discord will then send you back to the callback URL to complete sign-in.
+
+## Endpoint
+
+```
+GET /api/auth/discord
+```
+
+## Authentication
+
+None required. This endpoint is the entry point into authentication — call it when the user is not yet signed in.
+
+## Scopes requested
+
+FragComms requests the following Discord OAuth2 scopes during authorization:
+
+| Scope | Purpose |
+|---|---|
+| `identify` | Read your Discord username and avatar |
+| `email` | Access the email address on your Discord account |
+| `connections` | View your linked third-party accounts |
+
+## Behavior
+
+Visiting this endpoint initiates an immediate HTTP redirect to Discord's authorization page. No request body or query parameters are needed.
+
+After you approve access on Discord, Discord redirects your browser to `/api/auth/discord/callback`. The callback:
+
+1. Completes the OAuth2 handshake and creates or updates your FragComms account.
+2. Sets a session cookie (`connect.sid`) on your browser.
+3. Sends a `postMessage` to the window that opened the popup, delivering a session token and a `"Login successful"` status, then closes after five seconds.
+
+<Note>
+This endpoint is designed to be opened in a popup window from the FragComms login page. The `postMessage` sent by the callback lets the parent window detect successful authentication without a full page reload.
+</Note>
+
+## Success flow
+
+```
+1. Browser opens GET /api/auth/discord
+2. Server redirects → Discord authorization page
+3. User approves → Discord redirects → /api/auth/discord/callback
+4. Callback sets session cookie and calls window.opener.postMessage(...)
+5. Popup closes; parent window receives token and status
+```
+
+## Example
+
+Open the endpoint in a popup from JavaScript:
+
+```javascript
+const popup = window.open(
+  "https://frags.ayayrom.cfd/api/auth/discord",
+  "discord-login",
+  "width=500,height=700"
+);
+
+window.addEventListener("message", (event) => {
+  if (event.data?.status === "Login successful") {
+    console.log("Logged in, token:", event.data.token);
+    popup.close();
+  }
+});
+```
+
+## Error handling
+
+If Discord authorization fails or is denied by the user, the callback redirects to `/` (the home page). No error payload is returned to the popup.

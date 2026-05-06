@@ -1,0 +1,47 @@
+---
+title: "FragComms account settings: theme, profile, logout"
+description: "Toggle dark/light mode, inspect your Discord profile data, view linked external accounts like Steam, and sign out of FragComms from Settings."
+---
+
+The Settings page is the central place to control your FragComms experience. From here you can switch between light and dark mode, inspect the Discord data FragComms holds for your account, view your linked external accounts, and sign out of your current session.
+
+## Accessing Settings
+
+Click your **avatar** in the top-right corner of the navbar. This link is always visible when you are logged in and goes directly to `/settings`. You can also click **Settings** in the main navigation links.
+
+<Note>
+  Settings is a protected page. If you are not logged in, FragComms redirects you to the home page. See [Log in to FragComms with Discord](/guides/discord-auth) to authenticate first.
+</Note>
+
+## Theme toggle
+
+The **Web Settings** section at the top of the page contains a toggle between **Light Mode** and **Dark Mode**.
+
+- Slide the toggle toward **Dark Mode** to switch to a dark background.
+- Slide it toward **Light Mode** to return to the light theme.
+
+Your preference is applied immediately across the entire app. FragComms stores the theme selection in your browser's `localStorage`, so it persists across page reloads and browser restarts on the same device.
+
+<Tip>
+  Because the theme is saved locally, it is per-device. If you use FragComms on multiple computers, set your preferred theme on each one.
+</Tip>
+
+## Profile data
+
+Under **Account Settings**, FragComms displays your Discord avatar, display name, and email address — the information retrieved when you first authorized the app.
+
+Click **View Profile Data** to open a popup showing the full JSON response from the Discord API for your account. This is useful if you want to verify exactly what FragComms has on file.
+
+## Connections
+
+Click **View Connections** to open a popup showing your linked Discord connections — for example, your Steam account. FragComms uses these connections to match your identity to CS2 match data when building player stats in a replay.
+
+<Info>
+  Connections are read directly from Discord. To add or remove a linked account, go to **User Settings → Connections** in the Discord app itself, then log in to FragComms again to refresh the data.
+</Info>
+
+## Signing out
+
+Scroll to the bottom of the **Account Settings** section and click **Logout**.
+
+Clicking **Logout** clears your session cookie on the server and ends your authenticated session immediately. You are returned to the home page and will need to log in again to access protected pages.

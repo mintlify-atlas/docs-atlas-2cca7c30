@@ -1,0 +1,85 @@
+---
+title: "GET /api/replays — List all your accessible replays"
+description: "Returns all replays accessible to the authenticated user, newest first, with map name, tick duration, CT/T scores, and linked usernames."
+---
+
+Fetch every replay you have access to. Access is determined by the audio recording linked to each replay — you must appear in that recording's access list to see the replay. Results are returned newest-first.
+
+## Endpoint
+
+```
+GET /api/replays
+```
+
+## Authentication
+
+Required. Include your session cookie with the request. Returns `401 Unauthorized` if you are not logged in.
+
+## Request
+
+No request body or query parameters.
+
+## Response
+
+An array of replay objects. Returns an empty array if you have no accessible replays.
+
+```json
+[
+  {
+    "replay_id": 42,
+    "name": "Replay CSGO-AB12C-DE34F-GH56I-JK78L-MN90O",
+    "map": "de_dust2",
+    "length_ticks": 137856,
+    "score_t": 9,
+    "score_ct": 16,
+    "linked_recording_users": ["alice", "bob"]
+  }
+]
+```
+
+<ResponseField name="replay_id" type="number" required>
+  Unique identifier for the replay.
+</ResponseField>
+
+<ResponseField name="name" type="string | null">
+  Display name for the replay. Defaults to `"Replay {sharecode}"` if no custom name was provided when the replay was created.
+</ResponseField>
+
+<ResponseField name="map" type="string | null">
+  CS2 map name, e.g. `"de_dust2"`. `null` if the demo has not been processed yet.
+</ResponseField>
+
+<ResponseField name="length_ticks" type="number | null">
+  Match duration measured in game ticks. Divide by `64` to convert to seconds. `null` if unavailable.
+</ResponseField>
+
+<ResponseField name="score_t" type="number | null">
+  Final score for the Terrorist side. `null` if unavailable.
+</ResponseField>
+
+<ResponseField name="score_ct" type="number | null">
+  Final score for the Counter-Terrorist side. `null` if unavailable.
+</ResponseField>
+
+<ResponseField name="linked_recording_users" type="string[]" required>
+  Discord usernames of the players whose audio is linked to this replay. Sorted alphabetically. Returns an empty array if no users are linked.
+</ResponseField>
+
+<Tip>
+To convert `length_ticks` to a human-readable duration: `Math.floor(length_ticks / 64)` gives you seconds, which you can then format as `mm:ss`.
+</Tip>
+
+## Example
+
+```bash
+curl --request GET \
+  --url https://frags.ayayrom.cfd/api/replays \
+  --cookie "connect.sid=<your-session-cookie>"
+```
+
+## Errors
+
+| Status | Meaning |
+|---|---|
+| `401` | Not authenticated — log in first via [GET /api/auth/discord](/api/auth/discord-login). |
+| `500` | Database error on the server. |

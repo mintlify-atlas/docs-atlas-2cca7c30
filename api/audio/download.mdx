@@ -1,0 +1,53 @@
+---
+title: "GET /api/audio/:id/download — Download full recording"
+description: "Downloads the full multi-track MKA (Matroska Audio) file for a recording. Each player's voice is a separate track inside the container."
+---
+
+Download the master audio recording for a session as a single MKA (Matroska Audio) file. The file contains each recorded player's voice on a separate audio track, letting you mix, analyze, or archive them independently.
+
+## Endpoint
+
+```
+GET /api/audio/:id/download
+```
+
+## Authentication
+
+Required. You must be authenticated via session cookie. Unauthenticated requests receive a `401` response.
+
+## Path parameters
+
+<ParamField path="id" type="string" required>
+  The audio recording ID, as returned by [`GET /api/audio`](/api/audio/list).
+</ParamField>
+
+## Response
+
+Returns the complete MKA file as a binary download.
+
+| Header | Value |
+| ------ | ----- |
+| `Content-Type` | `audio/x-matroska` |
+| `Content-Disposition` | `attachment; filename="match_{id}_full.mka"` |
+
+## Errors
+
+| Status | Description |
+| ------ | ----------- |
+| `401`  | Not authenticated. |
+| `404`  | Recording not found or you do not have access to it. |
+| `500`  | Server error while fetching the master audio file. |
+
+## Example
+
+```bash
+curl https://frags.ayayrom.cfd/api/audio/a1b2c3d4-e5f6-7890-abcd-ef1234567890/download \
+  --cookie "connect.sid=<your-session-cookie>" \
+  -O -J
+```
+
+The `-O -J` flags instruct curl to save the file using the server-provided filename (`match_<id>_full.mka`).
+
+<Tip>
+  The MKA file contains a separate audio track for each recorded player. You can open it in VLC, Audacity, or any multi-track player to listen to or export individual voice channels.
+</Tip>

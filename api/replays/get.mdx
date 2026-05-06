@@ -1,0 +1,93 @@
+---
+title: "GET /api/replays/:id — Fetch a single replay by ID"
+description: "Returns metadata for one replay: name, fetch_time, audio_id, audio_offset, and audio_starts_first for audio-to-demo synchronization."
+---
+
+Retrieve full metadata for one replay. The response includes the audio synchronization fields (`audio_offset`, `audio_starts_first`) needed to align the CS2 demo with the recorded audio during playback.
+
+## Endpoint
+
+```
+GET /api/replays/:id
+```
+
+## Authentication
+
+Required. You must be logged in and have access to the replay's linked audio recording. Returns `401` if not authenticated, `404` if the replay doesn't exist or you don't have access.
+
+## Path parameters
+
+<ParamField path="id" type="number" required>
+  The numeric ID of the replay to fetch. Obtain this from the `replay_id` field returned by [GET /api/replays](/api/replays/list).
+</ParamField>
+
+## Response
+
+A single replay object.
+
+```json
+{
+  "replay_id": 42,
+  "name": "Mirage clutch round",
+  "fetch_time": "2025-04-12T18:30:00.000Z",
+  "file_path": "/demos/processed/csgo-ab12c.json",
+  "audio_id": 7,
+  "audio_offset": 3.5,
+  "audio_starts_first": true
+}
+```
+
+<ResponseField name="replay_id" type="number" required>
+  Unique identifier for the replay.
+</ResponseField>
+
+<ResponseField name="name" type="string | null">
+  Display name for the replay. Defaults to `"Replay {sharecode}"` if no custom name was set.
+</ResponseField>
+
+<ResponseField name="fetch_time" type="string" required>
+  ISO 8601 timestamp indicating when the CS2 demo was downloaded and processed.
+</ResponseField>
+
+<ResponseField name="file_path" type="string" required>
+  Path to the processed demo JSON on the processing server. Used internally by the playback client to request demo data.
+</ResponseField>
+
+<ResponseField name="audio_id" type="number" required>
+  ID of the audio recording linked to this replay.
+</ResponseField>
+
+<ResponseField name="audio_offset" type="number" required>
+  Number of seconds between the start of the audio recording and the start of the CS2 demo. Use this together with `audio_starts_first` to synchronize playback.
+</ResponseField>
+
+<ResponseField name="audio_starts_first" type="boolean" required>
+  `true` if the audio recording begins before the demo; `false` if the demo begins first. Combined with `audio_offset`, this tells you how to align the two streams:
+
+  - `true` — skip `audio_offset` seconds into the audio before the demo starts.
+  - `false` — skip `audio_offset` seconds into the demo before the audio starts.
+</ResponseField>
+
+## Example
+
+```bash
+curl --request GET \
+  --url https://frags.ayayrom.cfd/api/replays/42 \
+  --cookie "connect.sid=<your-session-cookie>"
+```
+
+## Errors
+
+| Status | Meaning |
+|---|---|
+| `401` | Not authenticated. |
+| `404` | Replay not found, or you do not have access to its linked audio recording. |
+| `500` | Database error on the server. |
+
+## Related endpoints
+
+Two additional endpoints are available for a specific replay:
+
+- **`GET /api/replays/:id/json`** — Returns the full parsed demo JSON from the processing server. Used internally by the replay viewer to render map positions, events, and round data. The response is proxied directly from the pipeline.
+
+- **`GET /api/replays/:id/player-stats`** — Returns per-player advanced stats for the match. Response includes `replay_id`, `player_count`, and a `players` array. Each player object has `player_id`, `name`, `sid` (Steam ID), `team` (2 = CT, 3 = T), and `advanced_stats` (kills, deaths, assists, ADR, HS%, etc.). Used by the in-app scoreboard.

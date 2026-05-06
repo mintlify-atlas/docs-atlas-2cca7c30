@@ -1,0 +1,73 @@
+---
+title: "GET /api/audio/:id/track/:identifier — Stream a track"
+description: "Streams one player's WebM audio track from a recording. Supports HTTP Range requests for seeking. Returns 404 if still processing."
+---
+
+Stream a single player's audio track from a recording as a WebM file. This endpoint proxies directly from the processing server and supports HTTP range requests, making it suitable for use with standard `<audio>` elements and media players that need seek support.
+
+## Endpoint
+
+```
+GET /api/audio/:id/track/:identifier
+```
+
+## Authentication
+
+Required. You must be authenticated via session cookie. Unauthenticated requests receive a `401` response.
+
+## Path parameters
+
+<ParamField path="id" type="string" required>
+  The audio recording ID, as returned by [`GET /api/audio`](/api/audio/list).
+</ParamField>
+
+<ParamField path="identifier" type="string" required>
+  The player track identifier. This is either the player's Discord ID or their in-game player name, depending on how the recording was created.
+</ParamField>
+
+## Request headers
+
+<ParamField path="header.Range" type="string">
+  Optional HTTP range header for partial content requests (e.g. `bytes=0-1048575`). When provided, the server responds with HTTP `206 Partial Content` and streams only the requested byte range.
+</ParamField>
+
+## Response
+
+Returns the WebM audio stream for the specified player's track.
+
+| Header | Value |
+| ------ | ----- |
+| `Content-Type` | `audio/webm` |
+| Status (full) | `200 OK` |
+| Status (partial) | `206 Partial Content` |
+
+## Errors
+
+| Status | Description |
+| ------ | ----------- |
+| `401`  | Not authenticated. |
+| `404`  | Track not found, or the recording ID does not match an accessible audio — or the WebM track has not finished processing yet. |
+| `500`  | Server error while proxying the stream. |
+
+## Example
+
+Stream a full track:
+
+```bash
+curl https://frags.ayayrom.cfd/api/audio/a1b2c3d4-e5f6-7890-abcd-ef1234567890/track/123456789012345678 \
+  --cookie "connect.sid=<your-session-cookie>" \
+  --output player_track.webm
+```
+
+Stream a byte range (e.g. for seeking):
+
+```bash
+curl https://frags.ayayrom.cfd/api/audio/a1b2c3d4-e5f6-7890-abcd-ef1234567890/track/123456789012345678 \
+  --cookie "connect.sid=<your-session-cookie>" \
+  --header "Range: bytes=0-1048575" \
+  --output player_track_partial.webm
+```
+
+<Note>
+  Tracks are generated asynchronously after a replay is created. If you receive a `404` with the message `"WebM track not processed yet"`, the track is still being generated — wait a few seconds and retry.
+</Note>

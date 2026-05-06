@@ -1,0 +1,61 @@
+---
+title: "CS2 replay viewer: map navigation and playback controls"
+description: "Pan and zoom the WebGPU-rendered map canvas, control playback with spacebar, scrub rounds with the transport bar, and track live team stats."
+---
+
+The replay viewer gives you a top-down, real-time view of your CS2 match. It renders the map using WebGPU, updating player positions, health, and team sides every tick as the replay plays. You can pan around the map, zoom into specific areas, jump between rounds, and scrub through any moment in the match — all from a single page.
+
+## The map canvas
+
+The center of the page is a WebGPU-rendered top-down view of the CS2 map from your match. Each player appears as a marker on the canvas, and their positions update every tick (64 ticks per second) as the replay advances. The map image and geometry are loaded automatically from the replay's metadata.
+
+When a player dies, their marker fades out. Their card in the team panel also dims to show they are no longer alive in the round.
+
+<Note>
+  The replay viewer requires a WebGPU-compatible browser. Use **Chrome 113+** or **Edge 113+**. Safari and Firefox do not currently support WebGPU.
+</Note>
+
+## Navigation controls
+
+You can interact with the map canvas directly using your mouse.
+
+<Steps>
+  <Step title="Pan the map">
+    Click and drag anywhere on the canvas to pan. The cursor changes to a grab hand while panning is active.
+  </Step>
+  <Step title="Zoom in and out">
+    Scroll the mouse wheel to zoom in or out on the map. Zooming is centered on your cursor position.
+  </Step>
+  <Step title="Play and pause">
+    Press **Spacebar** at any time to toggle between playing and pausing the replay. Spacebar is ignored when a text input is focused.
+  </Step>
+</Steps>
+
+## Transport bar
+
+The transport bar sits below the map canvas. It gives you two levels of control: a seekable progress bar scoped to the current round, and a row of round selectors for the full match.
+
+- The **play/pause button** on the left mirrors the spacebar shortcut.
+- The **progress bar** shows elapsed time within the active round. Drag it to scrub to any moment in that round; the map updates in real time as you drag.
+- The **time display** on the right shows the current round position in `m:ss / m:ss` format.
+- The **round number buttons** below the progress bar represent each round in the match. Click any number to jump directly to the start of that round. The active round is highlighted in blue.
+
+After round 12, a swap icon appears in the round selector row to mark the halftime boundary. If the match goes to overtime, a clock icon appears after round 24.
+
+## Team panels
+
+Two panels flank the map canvas — CT on the left and T on the right. Each panel contains a [player card](/features/player-stats) for every player on that side, showing their name, health bar, KDA, current weapon, and money balance. Stats in both panels update live as the replay plays.
+
+The score for each team is displayed as a badge next to the team name at the top of each panel.
+
+## Halftime handling
+
+CS2 matches switch sides at round 13. The viewer tracks the current round and automatically swaps the left and right panels when the second half begins. The Counter-Terrorists move to the right panel and the Terrorists move to the left panel, matching what is shown on the map canvas. The score badges also adjust so each team's cumulative score is always shown correctly.
+
+## Round selection
+
+Click any round number in the transport bar to jump to the start of that round. The viewer seeks to that position, starts playback automatically, and updates the progress bar and team panels to reflect the new state. You can click another round number at any time to jump again.
+
+<Tip>
+  Combine round selection with the progress bar scrubber to quickly find a specific moment: jump to the round first, then drag the scrubber to the exact second you want.
+</Tip>

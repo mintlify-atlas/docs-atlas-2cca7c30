@@ -1,0 +1,62 @@
+---
+title: "Per-player audio sync in the FragComms replay viewer"
+description: "FragComms aligns separate Discord voice tracks to the CS2 match timeline, with independent mute, volume, and focus controls per player."
+---
+
+FragComms records each player's Discord audio in a separate track during the match. When you open a replay, those tracks are automatically loaded and aligned to the CS2 match timeline so that what your teammates said during a round plays back at exactly the right moment in the viewer. You can control each player's audio independently without affecting the others.
+
+## How audio is recorded
+
+The FragComms Discord bot joins your voice channel before your match and captures a dedicated audio stream for each participant. Tracks are stored separately rather than mixed together, which lets you mute, adjust, or focus on any individual player during playback without losing the other tracks.
+
+Audio is linked to your replay automatically when you create it. If no recording is associated with a replay, the audio controls bar will not appear.
+
+## Audio controls bar
+
+The audio controls bar appears above the map canvas once the audio has loaded. It displays one card per player — up to six players — each showing:
+
+- The player's **Discord avatar** (or a placeholder icon if the avatar is not available for other players)
+- A **speaking indicator**: the avatar gains a green ring while the player is actively talking, based on the current transcript timestamps
+- A **mute button** to silence that player's track
+- A **volume slider** to set per-player volume from silent to full
+- The player's **Discord username** below their avatar
+
+The bar lays out horizontally across the top of the viewer so all players are visible at once without scrolling.
+
+## Per-player controls
+
+Each player in the audio controls bar can be managed independently.
+
+- **Mute toggle**: Click the microphone icon on a player's card to mute or unmute their track. The card background changes to red when a player is muted, and the mute button shows a crossed-out mic icon. Muting a player also hides their transcript entries in the transcript panel.
+- **Volume slider**: Drag the slider under each avatar to set the playback volume for that player. Dragging the slider below 10% automatically mutes the player. Unmuting restores the volume to at least 10%.
+
+## Filtered view
+
+Click a player's **avatar** in the audio controls bar to focus the transcript panel on just that person. When a player is filtered, their card is highlighted with a blue ring and all other players' transcript entries are dimmed. Click the same avatar again to clear the filter and show all players.
+
+<Note>
+  Filtering a player affects only the transcript display — all audio tracks continue playing normally unless you also mute other players.
+</Note>
+
+## Audio sync offset
+
+FragComms calculates a time offset to align the start of the audio recording with the start of the replay. In most cases this happens automatically and you will not notice it. If the system detects that the recording falls outside the replay window, a dismissible amber warning banner appears at the top of the page explaining that sync is unavailable for that replay.
+
+<AccordionGroup>
+  <Accordion title="What if the audio sounds out of sync?">
+    A small sync drift can sometimes occur if the Discord bot was started slightly before or after the match began. If the audio and map positions feel misaligned:
+
+    1. Check the amber warning banner at the top of the page. If it appears, it means the recording and replay timelines could not be aligned automatically.
+    2. Try pausing and resuming playback — the audio player re-syncs to the current replay time whenever playback starts.
+    3. Use the transport bar to seek to a round where you know a specific call was made, then listen to confirm whether the drift is consistent.
+
+    If the problem persists, the recording may have been started too early or too late relative to the match. You can still use the transcript panel to review what was said even when audio sync is unavailable.
+  </Accordion>
+  <Accordion title="Why is there no audio for a player?">
+    A player will not have an audio track if they were not in the voice channel when the bot was recording, or if their Discord permissions prevented the bot from capturing their stream. Only players whose Discord IDs appear in the transcript data are shown in the audio controls bar.
+  </Accordion>
+</AccordionGroup>
+
+## Downloading audio
+
+To download the full multi-track recording, open the **actions menu** (three-dot icon) in the top-right corner of the transcript panel and select **Download Audio**. The file downloads in MKA format, which preserves all per-player tracks in a single container. You can open MKA files in VLC, Audacity, or any media player that supports Matroska audio.
